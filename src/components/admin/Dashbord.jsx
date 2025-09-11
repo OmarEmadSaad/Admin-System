@@ -1,5 +1,5 @@
 import { Card, Typography, Avatar, Button } from "@material-tailwind/react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
@@ -24,9 +24,7 @@ const Dashboard = () => {
   const itemsPerPage = 10;
 
   useEffect(() => {
-    if (products.length === 0) {
-      dispatch(fetchProducts());
-    }
+    if (products.length === 0) dispatch(fetchProducts());
   }, [dispatch, products.length]);
 
   const indexOfLast = currentPage * itemsPerPage;
@@ -36,7 +34,7 @@ const Dashboard = () => {
 
   const handleDelete = (id, title) => {
     Swal.fire({
-      title: `Are you sure you want to delete ${title.slice(0, 10)}?`,
+      title: `Are you sure you want to delete "${title.slice(0, 10)}"?`,
       text: "This will remove it temporarily (Fake API).",
       icon: "warning",
       showCancelButton: true,
@@ -47,21 +45,21 @@ const Dashboard = () => {
       if (res.isConfirmed) {
         dispatch(deleteProduct(id))
           .unwrap()
-          .then(() => {
+          .then(() =>
             Swal.fire({
               icon: "success",
               title: "Product deleted successfully!",
               showConfirmButton: false,
               timer: 1500,
-            });
-          })
-          .catch(() => {
+            })
+          )
+          .catch(() =>
             Swal.fire({
               icon: "error",
               title: "Delete failed!",
               text: "Something went wrong",
-            });
-          });
+            })
+          );
       }
     });
   };

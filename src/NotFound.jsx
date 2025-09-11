@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+
 export default function NotFound() {
   return (
     <div
@@ -32,7 +33,7 @@ export default function NotFound() {
         transition={{ delay: 0.9 }}
       >
         <Link
-          to="/admin"
+          to="/"
           className="bg-cyan-500 hover:bg-cyan-600 transition px-6 py-3 rounded-lg text-white font-semibold shadow-lg"
         >
           Back to Home

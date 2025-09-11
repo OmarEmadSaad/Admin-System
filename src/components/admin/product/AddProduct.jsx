@@ -19,15 +19,26 @@ const AddProduct = () => {
     count: "",
   });
 
+  const [errors, setErrors] = useState({});
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+    setForm((prev) => ({ ...prev, [name]: value }));
+    if (value.trim()) setErrors((prev) => ({ ...prev, [name]: false }));
   };
 
   const handleAddProduct = () => {
+    const newErrors = {};
+    Object.keys(form).forEach((key) => {
+      if (!form[key].toString().trim()) newErrors[key] = true;
+    });
+
+    if (Object.keys(newErrors).length) {
+      setErrors(newErrors);
+      Swal.fire({ icon: "error", title: "Please fill all required fields!" });
+      return;
+    }
+
     dispatch(addProduct(form))
       .unwrap()
       .then(() => {
@@ -37,18 +48,18 @@ const AddProduct = () => {
           showConfirmButton: false,
           timer: 1500,
         });
-        setTimeout(() => {
-          navigate("/admin/dashbord");
-        }, 1600);
+        setTimeout(() => navigate("/admin/dashbord"), 1600);
       })
-      .catch((err) => {
-        Swal.fire({
-          icon: "error",
-          title: "Failed to add product",
-          text: err,
-        });
-      });
+      .catch((err) =>
+        Swal.fire({ icon: "error", title: "Failed to add product", text: err })
+      );
   };
+
+  const inputProps = (name) => ({
+    value: form[name],
+    onChange: handleChange,
+    color: errors[name] ? "red" : "green",
+  });
 
   return (
     <div className="w-full max-w-4xl mx-auto p-6 bg-white shadow-lg rounded-lg flex flex-col gap-4">
@@ -64,42 +75,33 @@ const AddProduct = () => {
         label="Product Title"
         type="text"
         name="title"
-        value={form.title}
-        onChange={handleChange}
+        {...inputProps("title")}
       />
-
       <div className="flex flex-col sm:flex-row gap-4">
         <Input
           label="Product Price"
           type="number"
           name="price"
-          value={form.price}
-          onChange={handleChange}
+          {...inputProps("price")}
         />
         <Input label="Currency" value="$" readOnly className="w-full" />
       </div>
-
       <Input
         label="Product Category"
         type="text"
         name="category"
-        value={form.category}
-        onChange={handleChange}
+        {...inputProps("category")}
       />
-
       <Textarea
         label="Product Description"
         name="description"
-        value={form.description}
-        onChange={handleChange}
+        {...inputProps("description")}
       />
-
       <Input
         label="Product Image"
         type="text"
         name="image"
-        value={form.image}
-        onChange={handleChange}
+        {...inputProps("image")}
       />
       <Typography variant="small" color="gray">
         It has to be "https://url"
@@ -110,15 +112,13 @@ const AddProduct = () => {
           label="Product Rate"
           type="number"
           name="rate"
-          value={form.rate}
-          onChange={handleChange}
+          {...inputProps("rate")}
         />
         <Input
           label="Rating Count"
           type="number"
           name="count"
-          value={form.count}
-          onChange={handleChange}
+          {...inputProps("count")}
         />
       </div>
 

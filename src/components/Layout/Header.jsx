@@ -16,27 +16,24 @@ import {
   SunIcon,
 } from "@heroicons/react/24/outline";
 import { useNavigate } from "react-router-dom";
-import "react-toastify/dist/ReactToastify.css";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
+import { logout as logoutAction } from "../Redux/authSlice";
+import "react-toastify/dist/ReactToastify.css";
 
 const Header = () => {
   const [openMenu, setOpenMenu] = useState(false);
   const [searchText, setSearchText] = useState("");
   const [darkMode, setDarkMode] = useState(false);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { user } = useSelector((state) => state.auth);
+  const isLoggedIn = !!user?.id;
 
+  // Dark Mode Initialization
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("user"));
-    setIsLoggedIn(!!(user?.id && user?.role));
-  }, []);
-
-  useEffect(() => {
-    const savedTheme = localStorage.getItem("theme");
-    if (savedTheme === "dark") {
-      setDarkMode(true);
-    }
+    if (localStorage.getItem("theme") === "dark") setDarkMode(true);
   }, []);
 
   useEffect(() => {
@@ -49,34 +46,28 @@ const Header = () => {
     }
   }, [darkMode]);
 
-  const handleSearch = (e) => {
-    if (e) e.preventDefault();
-    if (searchText.trim()) {
-      navigate(`/search?query=${encodeURIComponent(searchText.trim())}`);
+  const handleLogout = () => {
+    dispatch(logoutAction());
+    toast.success("Logged out successfully 👋", {
+      position: "top-right",
+      autoClose: 2000,
+      theme: darkMode ? "dark" : "light",
+    });
+    navigate("/", { replace: true });
+  };
+
+  const handleSearchChange = (value) => {
+    setSearchText(value);
+    if (value.trim()) {
+      navigate(`/search?query=${encodeURIComponent(value.trim())}`);
     } else {
       navigate("/admin/dashbord");
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem("user");
-    setIsLoggedIn(false);
-    navigate("/admin");
-
-    toast.success("Logged out successfully!", {
-      position: "top-right",
-      autoClose: 2000,
-      hideProgressBar: false,
-      closeOnClick: true,
-      pauseOnHover: true,
-      draggable: true,
-      progress: undefined,
-      theme: darkMode ? "dark" : "light",
-    });
-  };
-
   return (
     <>
+      {/* Drawer */}
       <Drawer
         open={openMenu}
         onClose={() => setOpenMenu(false)}
@@ -96,7 +87,6 @@ const Header = () => {
             <XMarkIcon className="h-5 w-5" />
           </IconButton>
         </div>
-
         <ul className="space-y-2">
           <ListItem
             onClick={() => {
@@ -123,11 +113,12 @@ const Header = () => {
         </ul>
       </Drawer>
 
+      {/* Navbar */}
       <Navbar
         variant="gradient"
         className="mx-auto max-w-screen-3xl from-green-600 to-green-600 bg-green-600 px-4 py-3 rounded-none dark:bg-[#0B2447] dark:text-white"
       >
-        <div className="flex flex-wrap items-center justify-between gap-x-4 text-white w-full">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 w-full text-white">
           <div className="flex flex-wrap items-center gap-4 flex-1 min-w-[250px]">
             <IconButton
               variant="text"
@@ -137,48 +128,24 @@ const Header = () => {
             >
               <Bars3Icon className="h-5 w-5" />
             </IconButton>
+
             <Typography
               variant="h6"
-              className="py-1.5 hover:text-green-100 cursor-pointer  transition-colors duration-300 whitespace-nowrap"
+              className="py-1.5 hover:text-green-100 cursor-pointer transition-colors duration-300 whitespace-nowrap"
               onClick={() => navigate("/admin/dashbord")}
             >
               Admin-System 😎
             </Typography>
 
-            <form
-              onSubmit={handleSearch}
-              className="relative flex w-full max-w-lg ml-2 min-w-[200px]"
-            >
+            <div className="w-full max-w-lg ml-2 min-w-[200px] relative">
               <Input
                 type="search"
                 color="white"
                 label="Type here..."
                 value={searchText}
-                onChange={(e) => {
-                  setSearchText(e.target.value);
-                  if (e.target.value.trim()) {
-                    navigate(
-                      `/search?query=${encodeURIComponent(
-                        e.target.value.trim()
-                      )}`
-                    );
-                  } else {
-                    navigate("/admin/dashbord");
-                  }
-                }}
-                className="pr-24"
-                containerProps={{
-                  className: "w-full",
-                }}
+                onChange={(e) => handleSearchChange(e.target.value)}
               />
-              <Button
-                type="submit"
-                size="sm"
-                className="!absolute right-1 top-1 rounded bg-green-500 dark:bg-[#03001C] dark:text-white"
-              >
-                Search
-              </Button>
-            </form>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 ml-auto">
@@ -208,7 +175,7 @@ const Header = () => {
                 variant="text"
                 color="white"
                 size="sm"
-                onClick={() => navigate("/admin")}
+                onClick={() => navigate("/")}
               >
                 Login
               </Button>

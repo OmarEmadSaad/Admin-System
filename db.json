@@ -9,10 +9,10 @@
     },
     {
       "id": 2,
-      "name": "Omar",
-      "username": "OmarEmad",
+      "name": "OmarEmad",
+      "username": "Omar",
       "password": "Omar123",
-      "role": "admin"
+      "role": "user"
     }
   ]
 }

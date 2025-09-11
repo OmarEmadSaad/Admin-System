@@ -9,7 +9,6 @@ const TABLE_HEAD = ["Image", "Name", "Price", "Action"];
 const SearchPage = () => {
   const dispatch = useDispatch();
   const { items: products } = useSelector((state) => state.products);
-
   const query = new URLSearchParams(useLocation().search).get("query") || "";
 
   const filteredProducts = query
@@ -31,21 +30,21 @@ const SearchPage = () => {
       if (res.isConfirmed) {
         dispatch(deleteProduct(id))
           .unwrap()
-          .then(() => {
+          .then(() =>
             Swal.fire({
               icon: "success",
               title: "Product deleted successfully!",
               showConfirmButton: false,
               timer: 1500,
-            });
-          })
-          .catch(() => {
+            })
+          )
+          .catch(() =>
             Swal.fire({
               icon: "error",
               title: "Delete failed!",
               text: "Something went wrong",
-            });
-          });
+            })
+          );
       }
     });
   };
@@ -79,7 +78,7 @@ const SearchPage = () => {
             </tr>
           </thead>
           <tbody>
-            {filteredProducts.length > 0 ? (
+            {filteredProducts.length ? (
               filteredProducts.map(({ id, title, price, image }, index) => {
                 const isLast = index === filteredProducts.length - 1;
                 const classes = isLast

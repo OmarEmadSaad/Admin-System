@@ -10,6 +10,7 @@ import { loginUser } from "../Redux/authSlice";
 const Login = () => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [localError, setLocalError] = useState("");
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -17,6 +18,7 @@ const Login = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setLocalError("");
     dispatch(loginUser({ username, password }));
   };
 
@@ -31,12 +33,10 @@ const Login = () => {
 
   useEffect(() => {
     if (error) {
-      toast.error(error, {
-        position: "top-right",
-      });
-      navigate("/RequestError");
+      toast.error(error, { position: "top-right" });
+      setLocalError(error);
     }
-  }, [error, navigate]);
+  }, [error]);
 
   return (
     <div
@@ -54,7 +54,6 @@ const Login = () => {
           >
             Welcome
           </motion.h1>
-
           <motion.h1
             initial={{ x: 200, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
@@ -78,7 +77,7 @@ const Login = () => {
               backdrop-blur-md rounded-2xl 
               text-black dark:text-white"
           >
-            <form onSubmit={handleSubmit} className="space-y-8">
+            <form onSubmit={handleSubmit} className="space-y-6">
               <div className="text-left">
                 <label className="block text-sm font-medium mb-2 dark:text-[#93B1A6]">
                   Username
@@ -91,7 +90,6 @@ const Login = () => {
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   className="text-black dark:text-white dark:bg-[#0B2447] rounded-md"
-                  crossOrigin=""
                 />
               </div>
 
@@ -107,15 +105,17 @@ const Login = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="text-black dark:text-white dark:bg-[#0B2447] rounded-md"
-                  crossOrigin=""
                 />
+                {localError && (
+                  <p className="text-red-500 text-sm mt-2">{localError}</p>
+                )}
               </div>
 
               <Button
                 type="submit"
                 color="green"
                 fullWidth
-                className="mt-6 py-3 text-sm bg-green-600 hover:bg-green-700"
+                className="mt-4 py-3 text-sm bg-green-600 hover:bg-green-700"
                 disabled={loading}
               >
                 {loading ? "Login..." : "Login"}

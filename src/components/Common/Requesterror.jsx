@@ -4,11 +4,11 @@ const Requesterror = () => {
   const navigate = useNavigate();
 
   return (
-    <div className="flex flex-col items-center justify-center h-screen bg-gray-900 text-white p-6 ">
+    <div className="flex flex-col items-center justify-center h-screen bg-gray-900 text-white p-6">
       <h1 className="text-4xl md:text-5xl font-bold mb-4 text-red-500">
         Oops!
       </h1>
-      <p className="text-lg md:text-xl mb-6 text-center ">
+      <p className="text-lg md:text-xl mb-6 text-center">
         Something went wrong. Please try again later.
       </p>
       <div className="flex gap-3">

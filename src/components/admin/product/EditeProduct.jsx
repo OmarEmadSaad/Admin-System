@@ -10,11 +10,9 @@ const EditProduct = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-
   const { items: products, loading } = useSelector((state) => state.products);
 
   const product = products.find((p) => p.id == id);
-
   const [form, setForm] = useState({
     title: "",
     price: "",
@@ -26,13 +24,10 @@ const EditProduct = () => {
   });
 
   useEffect(() => {
-    if (!products.length) {
-      dispatch(fetchProducts());
-    }
+    if (!products.length) dispatch(fetchProducts());
   }, [dispatch, products.length]);
-
   useEffect(() => {
-    if (product) {
+    if (product)
       setForm({
         title: product.title,
         price: product.price,
@@ -42,18 +37,15 @@ const EditProduct = () => {
         rate: product.rating?.rate || 0,
         count: product.rating?.count || 0,
       });
-    }
   }, [product]);
 
   const handleEdit = async () => {
-    if (!product) {
-      Swal.fire({
+    if (!product)
+      return Swal.fire({
         icon: "error",
         title: "Product not found",
         text: "The product does not exist",
       });
-      return;
-    }
 
     const updatedProduct = {
       ...product,
@@ -62,10 +54,7 @@ const EditProduct = () => {
       category: form.category,
       description: form.description,
       image: form.image,
-      rating: {
-        rate: Number(form.rate),
-        count: Number(form.count),
-      },
+      rating: { rate: Number(form.rate), count: Number(form.count) },
     };
 
     try {
@@ -76,10 +65,7 @@ const EditProduct = () => {
         showConfirmButton: false,
         timer: 1500,
       });
-
-      setTimeout(() => {
-        navigate("/admin/dashbord");
-      }, 1600);
+      setTimeout(() => navigate("/admin/dashbord"), 1600);
     } catch (err) {
       Swal.fire({
         icon: "error",
@@ -89,9 +75,7 @@ const EditProduct = () => {
     }
   };
 
-  if (loading || !product) {
-    return <Loading />;
-  }
+  if (loading || !product) return <Loading />;
 
   return (
     <div className="w-full max-w-4xl mx-auto p-6 bg-white shadow-lg rounded-lg flex flex-col gap-4">
@@ -101,11 +85,9 @@ const EditProduct = () => {
 
       <Input
         label="Product Title"
-        type="text"
         value={form.title}
         onChange={(e) => setForm({ ...form, title: e.target.value })}
       />
-
       <div className="flex flex-col sm:flex-row gap-4">
         <Input
           label="Product Price"
@@ -115,24 +97,18 @@ const EditProduct = () => {
         />
         <Input label="Currency" value="$" readOnly className="w-full" />
       </div>
-
       <Input
         label="Product Category"
-        type="text"
         value={form.category}
         onChange={(e) => setForm({ ...form, category: e.target.value })}
       />
-
       <Textarea
         label="Product Description"
-        type="text"
         value={form.description}
         onChange={(e) => setForm({ ...form, description: e.target.value })}
       />
-
       <Input
         label="Product Image"
-        type="text"
         value={form.image}
         onChange={(e) => setForm({ ...form, image: e.target.value })}
       />
@@ -147,7 +123,6 @@ const EditProduct = () => {
           value={form.rate}
           onChange={(e) => setForm({ ...form, rate: e.target.value })}
         />
-
         <Input
           label="Rating Count"
           type="number"
@@ -156,7 +131,7 @@ const EditProduct = () => {
         />
       </div>
 
-      <div className="text-center ">
+      <div className="text-center">
         <Button onClick={handleEdit} className="bg-green-500">
           Edit Product
         </Button>
